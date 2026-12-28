@@ -19,6 +19,7 @@
 <script>/* connection tools load in the background, so the page shows at once; room actions wait for NET */window.NET=Promise.all(['vendor/peerjs-1.5.4.min.js','vendor/mqtt-5.10.1.min.js'].map(function(s){return new Promise(function(r){var e=document.createElement('script');e.src=s;e.async=false;e.onload=e.onerror=function(){r()};document.head.appendChild(e)})})).then(function(){window.NET_DONE=1});</script>
 <script>/* Game Night mode: only on night links */if(/[?&]night=/.test(location.search))document.write('<script src="/night.js"><\/script>')</script>
 <script>/* end-of-game card (rating + next-game suggestions): shared file on the hub, online and local only */if(/github\.io$|^(localhost|127\.0\.0\.1)$/.test(location.hostname)){var s=document.createElement("script");s.src="/gn-end.js";document.head.appendChild(s)}</script>
+<script>/* language picked on the main page: shared file on the hub, English loads nothing */try{if(/github\.io$|^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&!/^"?(en)?"?$/.test(localStorage.getItem("gn-lang")||"")){var s=document.createElement("script");s.src="/gn-lang.js";document.head.appendChild(s)}}catch(e){}</script>
 <style>
 /* Layout: a telephone game with drawings. A prompt on top, a drawing pad or text box below, and a chain view for the reveal. */
 :root {
@@ -388,7 +389,7 @@ function setItem(st, k, v) { try { if (!st) return; if (v == null) st.removeItem
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 const rid = () => Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6);
-function fixOpts(o) { o = o || {}; return { len: LENS.includes(+o.len) ? +o.len : 5, speed: SPEEDS.includes(o.speed) ? o.speed : 'normal', lang: LANGS.includes(o.lang) ? o.lang : 'en' }; }
+function fixOpts(o) { o = o || {}; return { len: LENS.includes(+o.len) ? +o.len : 5, speed: SPEEDS.includes(o.speed) ? o.speed : 'normal', lang: LANGS.includes(o.lang) ? o.lang : getItem(LS, 'gn-lang') === 'ar' ? 'ar' : 'en' }; }
 
 const me = (() => { let id = getItem(SS, 'ps-id'); if (!id) { const g = getItem(LS, 'ps-guest'); id = g && g.id && Date.now() - g.ts < 3 * 3600 * 1000 ? g.id : rid(); setItem(SS, 'ps-id', id); } return id; })();
 let myName = getItem(LS, 'ps-name') || '';
